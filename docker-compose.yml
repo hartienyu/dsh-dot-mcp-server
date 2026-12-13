@@ -1,0 +1,15 @@
+services:
+  dsh-dot-mcp-server:
+    build: .
+    container_name: dsh-dot-mcp-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18795:18795"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 18795
+      DATA_DIR: /data
+      MCP_PATH: ${MCP_PATH:-/mcp}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env}
+    volumes:
+      - ./data:/data

@@ -1,0 +1,15 @@
+{
+  "name": "dsh-dot-mcp-server",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Self-hosted OpenAI MCP + MCP Events relay server that turns your personal OpenAI Dot into a standard HTTP job queue API.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check lib/webhooks.js && node --check lib/store.js",
+    "test": "node tests/server.test.mjs"
+  }
+}
