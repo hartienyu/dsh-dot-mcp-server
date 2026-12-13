@@ -1,8 +1,0 @@
-# Replace your-domain.example.com and the random path prefix with your own values.
-# Generate a random prefix: node -e "console.log('dot-mcp-' + require('crypto').randomBytes(12).toString('hex'))"
-
-your-domain.example.com {
-    handle_path /dot-mcp-REPLACE_WITH_RANDOM_HEX/* {
-        reverse_proxy 127.0.0.1:18795
-    }
-}

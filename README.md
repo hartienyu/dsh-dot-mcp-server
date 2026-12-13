@@ -39,7 +39,7 @@
 
 ### 2. 部署侧
 - **Node.js >= 22**（或 Docker）。
-- 一个**公网可达的合法 HTTPS 地址**供 OpenAI 连接你的 `/mcp`（VPS + Caddy/Nginx，或本机 + `cloudflared` / Tailscale Funnel / Railway / Render 均可）。
+- 一个**公网可达的合法 HTTPS 地址**供 OpenAI 连接你的 `/mcp`（服务器 / VPS 部署并配置 HTTPS 反向代理，或本机隧道均可）。
 
 ---
 
@@ -67,7 +67,7 @@ ADMIN_TOKEN=替换成你的随机Token PORT=18795 node server.js
 cloudflared tunnel --url http://127.0.0.1:18795
 ```
 
-> 提示：Quick Tunnel 重启后会换域名，需要让 Dot 重新订阅一次 `job.created`；长期使用建议配置 Cloudflare Named Tunnel 或 VPS + Caddy。
+> 提示：临时隧道重启后会换域名，需要让 Dot 重新订阅一次 `job.created`；长期使用建议绑定固定域名或使用服务器 / VPS 部署。
 
 ### 方式 B：Docker Compose
 
@@ -76,9 +76,9 @@ cp .env.example .env   # 编辑并填入随机 ADMIN_TOKEN
 docker compose up -d --build
 ```
 
-### 方式 C：VPS + Caddy 反代
+### 方式 C：服务器 / VPS 部署
 
-参考 [`Caddyfile.example`](./Caddyfile.example)，建议给公网路径加上随机前缀（例如 `/dot-mcp-<随机串>/*`），降低 `/mcp` 被公网扫描的概率：
+在服务器或 VPS 上运行 `node server.js`（或 Docker），并通过 HTTPS 反向代理将公网请求转发到 `127.0.0.1:18795`。建议给公网路径加上随机前缀（例如 `/dot-mcp-<随机串>/*`），降低 `/mcp` 被公网扫描的概率：
 - 客户端使用的基地址：`https://your-domain.example.com/dot-mcp-<随机串>`
 - 填进 ChatGPT 插件的 MCP URL：`https://your-domain.example.com/dot-mcp-<随机串>/mcp`
 
@@ -87,14 +87,14 @@ docker compose up -d --build
 ## 在 ChatGPT 中连接并订阅事件
 
 1. 打开 **ChatGPT → Plugins / Apps → Create / Add custom MCP plugin**：
-   - **Name**：`DSH Dot Bridge`（可自定义）
+   - **Name**：`Dot MCP Server`（可自定义）
    - **MCP Server URL**：`https://<你的中继公网基地址>/mcp`
    - **Authentication**：`No Auth`（配合随机长路径防扫描）
 2. 点击 **Connect**，确认识别出 4 个工具（`list_pending_jobs`、`get_job`、`claim_job`、`complete_job`）与 1 个事件（`job.created`）。
 3. 打开你的个人 **Dot**，发送以下订阅提示词：
 
 ```text
-请帮我开启 DSH Dot Bridge 插件的 job.created 事件监听（Event monitoring，queue="default"）。
+请帮我开启 Dot MCP Server 插件的 job.created 事件监听（Event monitoring，queue="default"）。
 之后每当收到 job.created 事件时，请自动按以下流程执行（无需向我逐次确认）：
 1. 调用 claim_job(job_id) 获取完整任务、目标 model 与 reasoning_effort。
 2. 使用云端原生子代理按请求的 model 和 reasoning_effort 执行任务（严禁调用外部 Codex CLI，除非任务明确要求，否则不连接本地电脑）。
