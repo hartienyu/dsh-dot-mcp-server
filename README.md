@@ -6,6 +6,8 @@
 
 这是第三方中继，不是 OpenAI 模型 API。Dot、Event monitoring、自定义 MCP、模型和推理档位是否可用，审批和计费方式，均取决于实际客户端、工作区与服务商。`read_only` 是给执行者的要求，不是沙箱；`actual_model` 等是执行者自报。不要发送凭据或未获准出域的数据。
 
+> **已知限制（2026-12-17 起）**：ChatGPT Plus 等 ChatGPT 订阅账号目前**无法**通过 Dot 云端原生子代理调用 `gpt-6.3-astra`（启动新子代理会报错 `The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account`，所有推理档位均被拒绝）。临时绕过方式：将请求中的 `model` 改为 `gpt-6.2-astra`，或将 `mode` 设为 `direct` 由主 Dot 直接回复。
+
 ## 1. 本机验证
 
 Node.js ≥ 22.13（22.19 的 `node:sqlite` 仍有实验性提示）。Windows PowerShell 在仓库根目录运行：
